@@ -115,6 +115,8 @@ static void TblDrawTableRow(TableType *tableP, UInt16 row) {
         WinSetDrawMode(prev);
         break;
       case customTableItem:
+        // Clear the cell before the app draws into it, or longer texts drawn there before show through.
+        if (!(selected && currentRow == row)) WinEraseRectangle(&rect, 0);
         prev = WinSetDrawMode(winOverlay);
          // Application-defined cell. The height of the item is fixed at 11 pixels.
         rect.extent.y = 11;
