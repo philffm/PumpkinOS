@@ -1843,11 +1843,16 @@ Boolean PrvViewDoCommand (UInt16 command)
 	switch (command)
 	{
 	case RecordRecordDeleteRecordCmd:
-		if (DetailsDeleteRecord ())
+		// The record must be unlocked, or DmDeleteRecord fails with memErrChunkLocked.
+		if (recordViewRecordH)
 		{
-			recordViewRecordH = 0;      // freed by the last routine
-			FrmGotoForm (ListView);
+			MemHandleUnlock(recordViewRecordH);
+			recordViewRecordH = 0;
 		}
+		if (DetailsDeleteRecord ())
+			FrmGotoForm (ListView);
+		else
+			AddrDBGetRecord (AddrDB, CurrentRecord, &recordViewRecord, &recordViewRecordH);
 		return true;
 
 	case RecordRecordDuplicateAddressCmd:
